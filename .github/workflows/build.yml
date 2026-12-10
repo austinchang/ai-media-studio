@@ -1,0 +1,64 @@
+name: build-windows
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Clippy
+        run: cargo clippy --release -- -D warnings
+
+      - name: Unit tests
+        run: cargo test --release
+
+      - name: Build release
+        run: cargo build --release
+
+      - name: Install ffmpeg next to EXE
+        shell: pwsh
+        run: ./scripts/get-ffmpeg.ps1 -Dest target/release
+
+      - name: Self-test on real Windows（DPAPI、ffmpeg、影像 I/O）
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath target/release/AiMediaStudio.exe -ArgumentList '--selftest' `
+                 -Wait -PassThru -NoNewWindow -RedirectStandardOutput selftest.txt -RedirectStandardError selftest_err.txt
+          Get-Content selftest.txt
+          Get-Content selftest_err.txt
+          exit $p.ExitCode
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/AiMediaStudio.exe dist/
+          Copy-Item scripts/get-ffmpeg.ps1, README.md, LICENSE dist/
+          Compress-Archive -Path dist/* -DestinationPath AiMediaStudio-win64.zip -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AiMediaStudio-win64
+          path: AiMediaStudio-win64.zip
+
+      - name: Release（推送 v* 標籤時）
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: AiMediaStudio-win64.zip

@@ -1,0 +1,45 @@
+[package]
+name = "ai-media-studio"
+version = "1.0.0"
+edition = "2021"
+description = "AI 影音照片編輯器：影像調整／濾鏡／遮罩區域重繪／影片剪輯，整合 Google Gemini Nano Banana 圖像模型"
+license = "MIT"
+rust-version = "1.85"
+
+[[bin]]
+name = "AiMediaStudio"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "persistence"] }
+egui = "0.38"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "tiff", "gif", "rayon"] }
+rfd = "0.18"
+ureq = { version = "3", default-features = false, features = ["native-tls", "json", "gzip"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+rayon = "1.10"
+arboard = { version = "3", default-features = false, features = ["image-data"] }
+log = "0.4"
+simplelog = "0.12"
+directories = "6"
+anyhow = "1"
+thiserror = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.60", features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_System_Memory"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+panic = "unwind"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+# Linux 需指定視窗系統後端（Windows 不需要）
+[target.'cfg(target_os = "linux")'.dependencies]
+eframe = { version = "0.38", default-features = false, features = ["x11", "wayland"] }

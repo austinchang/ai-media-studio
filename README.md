@@ -1,12 +1,79 @@
-# AI Media Studio — AI 影音照片編輯器（Rust）
+<div align="center">
 
-以 **Rust + egui** 開發的 Windows 桌面影音照片編輯器，整合 **Google Gemini Nano Banana** 系列圖像模型做 AI 修圖，並以 **ffmpeg** 處理影片。單一 EXE、免安裝。
+# AI Media Studio
+
+**用一句話修圖，用一支 EXE 剪片。**
+
+Rust 打造的 Windows 影音照片編輯器，內建 Google Gemini「Nano Banana」AI 修圖與 ffmpeg 影片剪輯。
+免安裝、單一執行檔、離線也能做一般編輯。
+
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6)
+![Rust](https://img.shields.io/badge/Rust-egui%200.38-B7410E)
+![AI](https://img.shields.io/badge/AI-Gemini%20Nano%20Banana%202.1-4285F4)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+[![build-windows](https://github.com/austinchang/ai-media-studio/actions/workflows/build.yml/badge.svg)](https://github.com/austinchang/ai-media-studio/actions/workflows/build.yml)
+
+</div>
+
+![照片編輯主畫面](docs/screenshots/01-photo-editor.png)
+
+---
+
+## 它能幫你做什麼
+
+| | |
+|---|---|
+| 🪄 **一句話修圖** | 「把背景換成海邊夕陽」「修復這張老照片並上色」「做成電商白底產品照」：輸入中文或英文，AI 直接改好 |
+| 🎯 **只改你圈的地方** | 用筆刷把要修改的區域塗紅，AI 只動那一塊。其餘像素**保證原封不動**，解析度也維持原圖 |
+| 🎨 **專業級調色，即時預覽** | 曝光、對比、色溫、色相、暗角等 12 項調整，拖動滑桿立刻看到結果，滿意再套用 |
+| 🎬 **剪片不必開大軟體** | 逐格找切點、一鍵輸出 MP4 / WebM / GIF / MP3，支援調色、旋轉、變速、靜音 |
+| 🤖 **AI 影片風格化** | 把一段影片逐格轉成動畫、賽博龐克、黏土動畫等風格，並保留原音軌 |
+| 🔐 **金鑰安全、費用可控** | API Key 以 Windows DPAPI 加密；AI 影片執行前顯示呼叫次數，並有上限保護 |
+| ↩️ **不怕改壞** | 每一步都可復原/重做，可隨時「對照原圖」，存檔採原子寫入，不會留下半截壞檔 |
+
+## 介面一覽
+
+### AI 遮罩區域重繪：只改塗紅的地方
+
+把要修改的區域塗紅、選「移除遮罩區域物件」等範本或自己寫提示詞，按一下「AI 修改目前影像」。結果會依遮罩羽化後合成回原圖，右側同時顯示模型回覆，左側歷史紀錄多一筆可復原的步驟。
+
+![AI 遮罩區域重繪](docs/screenshots/02-ai-mask-edit.png)
+
+### 色彩調整：縮圖即時預覽，原解析度套用
+
+滑桿調整在預覽縮圖上即時計算。按下「套用調整」後，才在背景以全解析度處理，大圖也不會卡住介面。
+
+![色彩調整即時預覽](docs/screenshots/03-color-adjust.png)
+
+### 影片剪輯：逐格定位、設定區間、一鍵匯出
+
+拖動時間軸逐格預覽，「設為起點 / 設為終點」標出剪輯區間（黃色條）。左側設定調色、旋轉、縮放、變速與輸出格式；「以 ffplay 預覽」可連同調整效果即時播放。
+
+![影片剪輯](docs/screenshots/04-video-editor.png)
+
+### 設定：一次搞定金鑰、模型與公司網路
+
+貼上 API Key 按「測試連線」立即驗證。模型可一鍵切換，也可輸入未來新模型 ID；公司 Proxy、ffmpeg 路徑、費用上限都在這裡。
+
+![設定](docs/screenshots/05-settings.png)
+
+## 三步驟開始使用
+
+```text
+1. 下載 Releases / Actions 產出的 AiMediaStudio-win64.zip 並解壓縮
+2. （要剪影片才需要）在資料夾內執行：
+   powershell -ExecutionPolicy Bypass -File .\get-ffmpeg.ps1
+3. 開啟 AiMediaStudio.exe → 貼上 Gemini API Key → 測試連線 → 開始修圖
+```
+
+> 取得 API Key：[Google AI Studio](https://aistudio.google.com/apikey)。不設定金鑰也能使用所有非 AI 功能。
 
 > **關於「Nano Banana 3」**：截至 2026-12，Gemini API 官方模型清單中**沒有** Nano Banana 3。目前最新的是 **Nano Banana 2.1（`gemini-nano-banana-2.1`）**，本程式預設使用它。模型 ID 可在「設定」中自由輸入，日後 Google 推出新版時**直接填入新 ID 即可，不需改程式**。
 
 ---
 
-## 1. 功能總覽
+## 1. 完整功能清單
 
 | 類別 | 功能 |
 |---|---|
